@@ -8,4 +8,6 @@ public interface BuildingService {
     Building createBuilding(BuildingDTO buildingDTO);
     List<Building> getAllBuildings();
     Building getBuildingById(Long id);
+    Building updateBuilding(Long id, BuildingDTO buildingDTO);
+    void deleteBuilding(Long id);
 }

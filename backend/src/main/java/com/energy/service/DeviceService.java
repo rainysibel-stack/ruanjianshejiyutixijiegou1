@@ -9,4 +9,6 @@ public interface DeviceService {
     List<Device> getAllDevices();
     Device getDeviceById(Long id);
     List<Device> initDevices(); // For initializing requirement data
+    Device updateDevice(Long id, DeviceDTO deviceDTO);
+    void deleteDevice(Long id);
 }

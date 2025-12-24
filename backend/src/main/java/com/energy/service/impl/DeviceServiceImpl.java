@@ -3,8 +3,10 @@ package com.energy.service.impl;
 import com.energy.dto.DeviceDTO;
 import com.energy.entity.Building;
 import com.energy.entity.Device;
+import com.energy.repository.AlarmRepository;
 import com.energy.repository.BuildingRepository;
 import com.energy.repository.DeviceRepository;
+import com.energy.repository.EnergyDataRepository;
 import com.energy.service.DeviceService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +23,12 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Autowired
     private BuildingRepository buildingRepository;
+
+    @Autowired
+    private EnergyDataRepository energyDataRepository;
+
+    @Autowired
+    private AlarmRepository alarmRepository;
 
     @Override
     @Transactional
@@ -55,6 +63,57 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public Device getDeviceById(Long id) {
         return deviceRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    @Transactional
+    public Device updateDevice(Long id, DeviceDTO deviceDTO) {
+        Device device = deviceRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("设备不存在"));
+
+        // If SN is being changed, check uniqueness
+        if (deviceDTO.getSn() != null && !deviceDTO.getSn().equals(device.getSn())) {
+            if (deviceRepository.existsBySn(deviceDTO.getSn())) {
+                throw new RuntimeException("设备序列号已存在: " + deviceDTO.getSn());
+            }
+            device.setSn(deviceDTO.getSn());
+        }
+
+        if (deviceDTO.getName() != null) {
+            device.setName(deviceDTO.getName());
+        }
+        if (deviceDTO.getStatus() != null) {
+            device.setStatus(deviceDTO.getStatus());
+        }
+        if (deviceDTO.getRatedPower() != null) {
+            device.setRatedPower(deviceDTO.getRatedPower());
+        }
+        if (deviceDTO.getRoomNumber() != null) {
+            device.setRoomNumber(deviceDTO.getRoomNumber());
+        }
+        if (deviceDTO.getBuildingId() != null) {
+            Building building = buildingRepository.findById(deviceDTO.getBuildingId())
+                    .orElseThrow(() -> new RuntimeException("建筑不存在"));
+            device.setBuilding(building);
+        }
+
+        return deviceRepository.save(device);
+    }
+
+    @Override
+    @Transactional
+    public void deleteDevice(Long id) {
+        Device device = deviceRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("设备不存在"));
+        
+        // Delete related energy data first
+        energyDataRepository.deleteByDeviceId(id);
+        
+        // Delete related alarms
+        alarmRepository.deleteByDeviceId(id);
+        
+        // Now delete the device
+        deviceRepository.delete(device);
     }
 
     @Override
