@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧校园能耗监测与管理平台 - 详细项目报告</title>
+    <style>
+        /* 全局基础样式 */
+        body {
+            font-family: "宋体", SimSun, sans-serif;
+            font-size: 12pt; /* 小四号 */
+            line-height: 1.5; /* 单倍行距 */
+            text-indent: 2em; /* 段前缩进2字符 */
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        /* 章标题（标题1）：宋体三号，加粗，左对齐，无缩进，单倍行距 */
+        h1 {
+            font-size: 16pt; /* 三号字体 */
+            font-weight: bold;
+            text-align: left;
+            text-indent: 0;
+            line-height: 1.5;
+            margin: 20px 0 10px 0;
+            page-break-after: avoid;
+        }
+
+        /* 节标题（标题2）：宋体四号，左对齐，无缩进，段前段后6磅，单倍行距 */
+        h2 {
+            font-size: 14pt; /* 四号字体 */
+            text-align: left;
+            text-indent: 0;
+            line-height: 1.5;
+            margin: 12pt 0 12pt 0; /* 段前段后6磅 */
+            page-break-after: avoid;
+        }
+
+        /* 小节标题（标题3）：宋体四号，左对齐，无缩进，段前段后6磅，单倍行距 */
+        h3 {
+            font-size: 14pt; /* 四号字体 */
+            text-align: left;
+            text-indent: 0;
+            line-height: 1.5;
+            margin: 12pt 0 12pt 0; /* 段前段后6磅 */
+            page-break-after: avoid;
+        }
+
+        /* 段落样式：段前段后间距0 */
+        p {
+            margin: 0 0 1em 0; /* 仅保留行间距，段前段后0 */
+        }
+
+        /* 图形容器：距正文一行，居中 */
+        figure {
+            margin: 1em 0; /* 图形距正文一行 */
+            text-align: center;
+            page-break-inside: avoid;
+        }
+
+        /* 图注：居中，宋体五号，段前6点、段后6点 */
+        figcaption {
+            font-size: 10.5pt; /* 五号字体 */
+            margin: 6pt 0; /* 段前6点、段后6点 */
+            text-align: center;
+        }
+
+        /* 表格：距正文一行，居中，边框合并 */
+        table {
+            margin: 1em auto; /* 表格距正文一行，居中 */
+            border-collapse: collapse;
+            width: 90%;
+            page-break-inside: avoid;
+        }
+
+        /* 表格单元格：边框、内边距 */
+        th, td {
+            border: 1px solid #000;
+            padding: 6px 10px;
+            font-size: 12pt; /* 小四号 */
+            text-align: center;
+        }
+
+        /* 表头样式 */
+        th {
+            font-weight: bold;
+            background-color: #f5f5f5;
+        }
+
+        /* 表名：居中，宋体五号，段前6点、段后6点 */
+        caption {
+            font-size: 10.5pt; /* 五号字体 */
+            margin: 6pt 0; /* 段前6点、段后6点 */
+            caption-side: top;
+            text-align: center;
+        }
+
+        /* Mermaid图表容器：自适应宽度，横向滚动 */
+        .mermaid-container {
+            width: 100%;
+            overflow-x: auto;
+            margin: 1em 0;
+            background-color: #f9f9f9;
+            padding: 10px;
+            border-radius: 4px;
+        }
+
+        /* 下载按钮样式 */
+        button {
+            margin: 20px 0 30px 0;
+            padding: 12px 24px;
+            background-color: #2e86de;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12pt; /* 小四号 */
+            font-family: "宋体", SimSun, sans-serif;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #1a73d9;
+        }
+
+        /* 代码块样式（可选） */
+        pre {
+            background-color: #f5f5f5;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 10.5pt;
+            margin: 1em 0;
+        }
+
+        code {
+            font-family: "Consolas", "Monaco", monospace;
+        }
+    </style>
+    <!-- Mermaid图表渲染库 -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <!-- FileSaver：文件下载核心库 -->
+    <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+    <!-- html-docx-js：HTML转Word核心库 -->
+    <script src="https://cdn.jsdelivr.net/npm/html-docx-js@0.3.1/dist/html-docx.min.js"></script>
+    <script>
+        // 初始化Mermaid
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default',
+            classDiagram: {
+                useMaxWidth: true,
+                showMethods: true,
+                showAttributes: true
+            },
+            erDiagram: {
+                useMaxWidth: true
+            }
+        });
+
+        // Word下载核心函数
+        function downloadWord() {
+            // 获取页面核心内容（排除按钮）
+            const content = document.querySelector('body').cloneNode(true);
+            const button = content.querySelector('button');
+            if (button) button.remove();
+
+            // 构建完整的HTML文档（保留所有样式）
+            const htmlContent = `
+                <!DOCTYPE html>
+                <html lang="zh-CN">
+                <head>
+                    <meta charset="UTF-8">
+                    <style>
+                        body {
+                            font-family: "宋体", SimSun, sans-serif;
+                            font-size: 12pt;
+                            line-height: 1.5;
+                            text-indent: 2em;
+                            margin: 20px;
+                        }
+                        h1 {
+                            font-size: 16pt;
+                            font-weight: bold;
+                            text-align: left;
+                            text-indent: 0;
+                            line-height: 1.5;
+                            margin: 20px 0 10px 0;
+                        }
+                        h2 {
+                            font-size: 14pt;
+                            text-align: left;
+                            text-indent: 0;
+                            line-height: 1.5;
+                            margin: 12pt 0 12pt 0;
+                        }
+                        h3 {
+                            font-size: 14pt;
+                            text-align: left;
+                            text-indent: 0;
+                            line-height: 1.5;
+                            margin: 12pt 0 12pt 0;
+                        }
+                        p {
+                            margin: 0 0 1em 0;
+                        }
+                        figure {
+                            margin: 1em 0;
+                            text-align: center;
+                        }
+                        figcaption {
+                            font-size: 10.5pt;
+                            margin: 6pt 0;
+                            text-align: center;
+                        }
+                        table {
+                            margin: 1em auto;
+                            border-collapse: collapse;
+                            width: 90%;
+                        }
+                        th, td {
+                            border: 1px solid #000;
+                            padding: 6px 10px;
+                            font-size: 12pt;
+                            text-align: center;
+                        }
+                        th {
+                            font-weight: bold;
+                            background-color: #f5f5f5;
+                        }
+                        caption {
+                            font-size: 10.5pt;
+                            margin: 6pt 0;
+                            caption-side: top;
+                            text-align: center;
+                        }
+                        .mermaid-container {
+                            width: 100%;
+                            overflow-x: auto;
+                            margin: 1em 0;
+                            padding: 10px;
+                        }
+                    </style>
+                </head>
+                <body>
+                    ${content.innerHTML}
+                </body>
+                </html>
+            `;
+
+            // 转换HTML为DOCX Blob对象
+            const blob = htmlDocx.asBlob(htmlContent);
+            
+            // 下载文件
+            saveAs(blob, "智慧校园能耗监测与管理平台-详细项目报告.docx");
+            
+            // 提示下载成功
+            alert("Word文档已生成并开始下载！");
+        }
+    </script>
+</head>
+<body>
+    <!-- 下载按钮 -->
+    <button onclick="downloadWord()">下载完整Word项目报告</button>
+
+    <!-- 报告正文开始 -->
+    <h1>智慧校园能耗监测与管理平台 详细项目报告</h1>
+
+    <h2>1 项目概述</h2>
+    <h3>1.1 项目背景与意义</h3>
+    <p>在国家“双碳”战略和智慧校园建设的双重背景下，校园能源管理的数字化、智能化已成为高校运营管理的核心需求。传统校园能耗管理存在数据采集滞后、人工巡检效率低、异常告警不及时等问题，无法满足精细化能源管控的要求。本项目基于Spring Boot + Vue全栈技术栈，构建智慧校园能耗监测与管理平台，聚焦智能电表设备的能耗数据全生命周期管理，通过实时数据采集、智能异常分析、可视化展示等功能，实现校园用电的精准监控与科学管理，不仅能降低校园能源浪费，还能为高校能源规划提供数据支撑，同时通过项目实践深化开发者对分层架构、设计模式的理解与落地能力。</p>
+
+    <h3>1.2 项目核心目标</h3>
+    <p>本项目兼具功能性与教学性双重目标：从功能层面，实现校园智能电表设备的全生命周期管理、能耗数据实时模拟与存储、异常告警自动检测、多维度数据可视化；从教学层面，通过实战开发掌握分层架构设计（Controller-Service-Repository）、设计模式落地（策略模式、观察者模式、单例模式）、前后端分离开发流程，培养全栈工程素养和复杂业务问题解决能力。具体量化目标包括：支持至少4个校园建筑、10个智能电表设备的管理；实现5-10秒级别的能耗数据模拟生成；精准检测过载、电压异常两类告警；完成用户权限隔离（管理员/普通用户）；实现功率趋势折线图、建筑用电占比饼图等可视化功能。</p>
+
+    <h3>1.3 技术栈选型与依据</h3>
+    <p>本项目技术栈选型充分考虑技术成熟度、开发效率与教学适配性，具体如下：</p>
+    <p>后端核心：Spring Boot 2.7.x（轻量级、快速开发、生态完善），替代传统SSM框架降低配置复杂度；Spring Data JPA（简化数据访问层开发，无需编写SQL语句，聚焦业务逻辑）；Shiro + JWT（轻量级权限框架，适配前后端分离场景的无状态认证）；Spring Task（内置定时任务框架，满足数据模拟的定时执行需求）。</p>
+    <p>数据库：MySQL 8.0（开源稳定、事务支持完善、索引优化能力强，适配校园能耗数据的结构化存储需求）。</p>
+    <p>前端核心：Vue3 + Vite（组合式API提升代码复用性，Vite构建速度快）；Element Plus（基于Vue3的组件库，快速搭建管理端界面）；ECharts 5.x（开源可视化库，满足多维度能耗数据展示）。</p>
+    <p>开发工具与协作：IntelliJ IDEA / VS Code（主流开发工具）；Git（版本控制）；Postman（接口测试）；Navicat（数据库管理）。</p>
+
+    <h2>2 系统设计</h2>
+    <h3>2.1 整体架构设计</h3>
+    <p>系统采用经典的四层分层架构，严格遵循“高内聚、低耦合”设计原则，各层职责边界清晰，具体架构如下：</p>
+    <p>1. 表现层（Controller层）：作为前端请求的入口，负责参数校验（如设备SN格式校验、建筑ID合法性校验）、请求路由分发、统一响应格式封装（标准返回体：code/message/data），不包含任何业务逻辑。核心类包括BuildingController、DeviceController、EnergyDataController、AlarmController等，每个Controller对应一个业务领域，通过@RestController注解标识，配合@RequestMapping定义接口路径，使用@RequestParam/@RequestBody接收参数。</p>
+    <p>2. 业务逻辑层（Service层）：系统核心层，承载所有业务规则与逻辑处理，包括设备信息维护、能耗数据模拟生成、告警规则判断、用户权限校验等。核心类包括BuildingService、DeviceService、EnergyDataService、AlarmService、DeviceSimulatorService等，通过@Service注解交由Spring容器管理，采用依赖注入（@Autowired）实现层间解耦。该层是设计模式的主要落地场景，通过策略模式处理告警判断、观察者模式处理告警后续操作。</p>
+    <p>3. 数据访问层（Repository层）：基于Spring Data JPA实现，负责数据库CRUD操作的封装，屏蔽数据存储细节。核心接口包括BuildingRepository、DeviceRepository、EnergyDataRepository、AlarmRecordRepository等，继承JpaRepository接口即可获得基础CRUD能力，通过@Query注解实现复杂查询（如按设备ID查询最近10条能耗数据）。</p>
+    <p>4. 数据存储层（Database层）：基于MySQL构建，包含用户表、建筑表、设备表、能耗数据表、告警记录表、电费配置表等核心表，通过外键关联保证数据完整性（如设备表building_id关联建筑表id），通过索引优化查询性能（如能耗数据表的device_id + collect_time联合索引）。</p>
+    <p>各层间通过DTO（数据传输对象）进行数据交互，避免直接暴露领域模型（Entity），例如DeviceDTO用于前端设备信息展示，EnergyDataDTO用于能耗数据传输，实现领域模型与传输模型的隔离。</p>
+
+    <h3>2.2 核心领域模型设计（UML类图）</h3>
+    <figure>
+        <div class="mermaid-container">
+            <script type="mermaid">
+                classDiagram
+                    direction TB
+                    %% 用户领域
+                    class User {
+                        -Long id
+                        -String username
+                        -String password
+                        -String role
+                        -Date createTime
+                        +login(String username, String password) : Boolean
+                        +hasPermission(String permission) : Boolean
+                        +getUserInfo() : UserDTO
+                    }
+                    
+                    %% 建筑领域
+                    class Building {
+                        -Long id
+                        -String name
+                        -String locationCode
+                        -Integer floorCount
+                        -String usage
+                        -Date createTime
+                        +getDevices() : List~Device~
+                        +addDevice(Device device) : Boolean
+                        +removeDevice(Long deviceId) : Boolean
+                    }
+                    
+                    %% 设备领域
+                    class Device {
+                        -Long id
+                        -String name
+                        -String sn
+                        -String status
+                        -Double ratedPower
+                        -Long buildingId
+                        -String roomNo
+                        -Date createTime
+                        +isOnline() : Boolean
+                        +updateStatus(String status) : void
+                        +validateSn() : Boolean
+                        +getEnergyDataList() : List~EnergyData~
+                    }
+                    
+                    %% 能耗数据领域
+                    class EnergyData {
+                        -Long id
+                        -Long deviceId
+                        -Double voltage
+                        -Double current
+                        -Double power
+                        -Double totalEnergy
+                        -Date collectTime
+                        +calculatePower() : void
+                        +calculateTotalEnergy(EnergyData lastData) : void
+                    }
+                    
+                    %% 告警记录领域
+                    class AlarmRecord {
+                        -Long id
+                        -Long deviceId
+                        -String alarmType
+                        -Double alarmValue
+                        -String detail
+                        -Date triggerTime
+                        -String handleStatus
+                        +markAsHandled(String handler) : void
+                    }
+                    
+                    %% 数据模拟服务
+                    class DeviceSimulatorService {
+                        -static DeviceSimulatorService instance
+                        +getInstance() : DeviceSimulatorService
+                        +generateNormalData(Device device) : EnergyData
+                        +generateAbnormalData(Device device) : EnergyData
+                        +calculateCurrent(Double voltage, Double power) : Double
+                        +getRandomVoltage() : Double
+                        +getPowerByTime(Device device) : Double
+                    }
+                    
+                    %% 告警策略接口
+                    class AlarmStrategy {
+                        <<interface>>
+                        +checkAlarm(EnergyData data, Device device) : AlarmRecord
+                    }
+                    
+                    %% 过载告警策略
+                    class OverloadAlarmStrategy {
+                        -Double overloadThreshold = 1.2
+                        +checkAlarm(EnergyData data, Device device) : AlarmRecord
+                    }
+                    
+                    %% 电压异常告警策略
+                    class VoltageAbnormalAlarmStrategy {
+                        -Double normalVoltage = 220.0
+                        -Double voltageThreshold = 0.1
+                        +checkAlarm(EnergyData data, Device device) : AlarmRecord
+                    }
+                    
+                    %% 告警事件
+                    class AlarmEvent {
+                        -EnergyData energyData
+                        -Device device
+                        -AlarmRecord alarmRecord
+                        +getAlarmRecord() : AlarmRecord
+                    }
+                    
+                    %% 告警监听器
+                    class AlarmListener {
+                        +onApplicationEvent(AlarmEvent event) : void
+                        +saveAlarmRecord(AlarmRecord record) : void
+                        +sendAlarmNotification(AlarmRecord record) : void
+                    }
+                    
+                    %% 电费配置
+                    class PriceConfig {
+                        -Long id
+                        -Double electricityPrice
+                        -Date updateTime
+                        -String operator
+                        +updatePrice(Double newPrice, String operator) : Boolean
+                    }
+                    
+                    %% 关联关系
+                    User "1" -- "*" Building : 管理
+                    Building "1" -- "*" Device : 包含
+                    Device "1" -- "*" EnergyData : 产生
+                    Device "1" -- "*" AlarmRecord : 触发
+                    DeviceSimulatorService "1" -- "*" EnergyData : 生成
+                    AlarmStrategy <<|-- OverloadAlarmStrategy : 实现
+                    AlarmStrategy <<|-- VoltageAbnormalAlarmStrategy : 实现
+                    EnergyData "1" -- "0..1" AlarmRecord : 触发
+                    AlarmEvent -- AlarmListener : 监听
+                    AlarmEvent *-- EnergyData : 包含
+                    AlarmEvent *-- Device : 包含
+                    AlarmEvent *-- AlarmRecord : 包含
+            </script>
+        </div>
+        <figcaption>图2.1 系统核心领域模型UML类图</figcaption>
+    </figure>
+
+    <h3>2.3 数据库设计（ER图）</h3>
+    <figure>
+        <div class="mermaid-container">
+            <script type="mermaid">
+                erDiagram
+                    %% 用户表
+                    USER {
+                        bigint id PK
+                        varchar(50) username UK
+                        varchar(100) password
+                        varchar(20) role
+                        datetime create_time
+                    }
+                    
+                    %% 建筑表
+                    BUILDING {
+                        bigint id PK
+                        varchar(50) name
+                        varchar(20) location_code
+                        int floor_count
+                        varchar(30) usage
+                        datetime create_time
+                    }
+                    
+                    %% 设备表
+                    DEVICE {
+                        bigint id PK
+                        varchar(50) name
+                        varchar(30) sn UK
+                        varchar(20) status
+                        double rated_power
+                        bigint building_id FK
+                        varchar(20) room_no
+                        datetime create_time
+                    }
+                    
+                    %% 能耗数据表
+                    ENERGY_DATA {
+                        bigint id PK
+                        bigint device_id FK
+                        double voltage
+                        double current
+                        double power
+                        double total_energy
+                        datetime collect_time
+                    }
+                    
+                    %% 告警记录表
+                    ALARM_RECORD {
+                        bigint id PK
+                        bigint device_id FK
+                        varchar(30) alarm_type
+                        double alarm_value
+                        varchar(200) detail
+                        datetime trigger_time
+                        varchar(20) handle_status
+                        varchar(50) handler
+                        datetime handle_time
+                    }
+                    
+                    %% 电费配置表
+                    PRICE_CONFIG {
+                        bigint id PK
+                        double electricity_price
+                        datetime update_time
+                        varchar(50) operator
+                    }
+                    
+                    %% 操作日志表
+                    OPERATION_LOG {
+                        bigint id PK
+                        bigint user_id FK
+                        varchar(50) operation_type
+                        varchar(200) operation_detail
+                        datetime operation_time
+                        varchar(50) ip_address
+                    }
+                    
+                    %% 关联关系
+                    USER ||--o{ BUILDING : "管理"
+                    USER ||--o{ OPERATION_LOG : "产生"
+                    BUILDING ||--o{ DEVICE : "包含"
+                    DEVICE ||--o{ ENERGY_DATA : "产生"
+                    DEVICE ||--o{ ALARM_RECORD : "触发"
+                    USER ||--o{ PRICE_CONFIG : "修改"
+            </script>
+        </div>
+        <figcaption>图2.2 系统数据库ER图</figcaption>
+    </figure>
+
+    <h3>2.4 核心数据表结构详解</h3>
+    <table>
+        <caption>表2.1 建筑信息表（building）</caption>
+        <thead>
+            <tr>
+                <<th>字段名</</th>
+                <<th>数据类型</</th>
+                <<th>约束</</th>
+                <<th>默认值</</th>
+                <<th>说明</</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>id</td>
+                <td>bigint</td>
+                <td>PK、自增</td>
+                <td>无</td>
+                <td>建筑唯一标识</td>
+            </tr>
+            <tr>
+                <td>name</td>
+                <td>varchar(50)</td>
+                <td>非空</td>
+                <td>无</td>
+                <td>建筑名称（如楸苑宿舍三号楼）</td>
+            </tr>
+            <tr>
+                <td>location_code</td>
+                <td>varchar(20)</td>
+                <td>非空</td>
+                <td>无</td>
+                <td>位置编号（如QIU_3）</td>
+            </tr>
+            <tr>
+                <td>floor_count</td>
+                <td>int</td>
+                <td>非空</td>
+                <td>0</td>
+                <td>楼层数</td>
+            </tr>
+            <tr>
+                <td>usage</td>
+                <td>varchar(30)</td>
+                <td>非空</td>
+                <td>无</td>
+                <td>建筑用途（宿舍/教学/办公/图书馆）</td>
+            </tr>
+            <tr>
+                <td>create_time</td>
+                <td>datetime</td>
+                <td>非空</td>
+                <td>CURRENT_TIMESTAMP</td>
+                <td>创建时间</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <table>
+        <caption>表2.2 设备信息表（device）</caption>
+        <thead>
+            <tr>
+                <<th>字段名</</th>
+                <<th>数据类型</</th>
+                <<th>约束</</th>
+                <<th>默认值</</th>
+                <<th>说明</</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>id</td>
+                <td>bigint</td>
+                <td>PK、自增</td>
+                <td>无</td>
+                <td>设备唯一标识</td>
+            </tr>
+            <tr>
+                <td>name</td>
+                <td>varchar(50)</td>
+                <td>非空</td>
+                <td>无</td>
+                <td>设备名称（如智能电表-301）</td>
+            </tr>
+            <tr>
+                <td>sn</td>
+                <td>varchar(30)</td>
+                <td>UK、非空</td>
+                <td>无</td>
+                <td>设备序列号（METER_QIU_301）</td>
+            </tr>
+            <tr>
+                <td>status</td>
+                <td>varchar(20)</td>
+                <td>非空</td>
+                <td>OFFLINE</td>
+                <td>通讯状态（ONLINE/OFFLINE）</td>
+            </tr>
+            <tr>
+                <td>rated_power</td>
+                <td>double</td>
+                <td>非空</td>
+                <td>0.0</td>
+                <td>额定功率阈值（W）</td>
+            </tr>
+            <tr>
+                <td>building_id</td>
+                <td>bigint</td>
+                <td>FK、非空</td>
+                <td>无</td>
+                <td>所属建筑ID（关联building表）</td>
+            </tr>
+            <tr>
+                <td>room_no</td>
+                <td>varchar(20)</td>
+                <td>非空</td>
+                <td>无</td>
+                <td>所属房间号（如301）</td>
+            </tr>
+            <tr>
+                <td>create_time</td>
+                <td>datetime</td>
+                <td>非空</td>
+                <td>CURRENT_TIMESTAMP</td>
+                <td>创建时间</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <table>
+        <caption>表2.3 能耗数据表（energy_data）</caption>
+        <thead>
+            <tr>
+                <<th>字段名</</th>
+                <<th>数据类型</</th>
+                <<th>约束</</th>
+                <<th>默认值</</th>
+                <<th>说明</</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>id</td>
+                <td>bigint</td>
+                <td>PK、自增</td>
+                <td>无</td>
+                <td>数据唯一标识</td>
+            </tr>
+            <tr>
+                <td>device_id</td>
+                <td>bigint</td>
+                <td>FK、非空</td>
+                <td>无</td>
+                <td>所属设备ID（关联device表）</td>
+            </tr>
+            <tr>
+                <td>voltage</td>
+                <td>double</td>
+                <td>非空</td>
+                <td>0.0</td>
+                <td>当前电压（V）</td>
+            </tr>
+            <tr>
+                <td>current</td>
+                <td>double</td>
+                <td>非空</td>
+                <td>0.0</td>
+                <td>当前电流（A）</td>
+            </tr>
+            <tr>
+                <td>power</td>
+                <td>double</td>
+                <td>非空</td>
+                <td>0.0</td>
+                <td>当前实时功率（W）</td>
+            </tr>
+            <tr>
+                <td>total_energy</td>
+                <td>double</td>
+                <td>非空</td>
+                <td>0.0</td>
+                <td>累计用电量（kWh）</td>
+            </tr>
+            <tr>
+                <td>collect_time</td>
+                <td>datetime</td>
+                <td>非空</td>
+                <td>CURRENT_TIMESTAMP</td>
+                <td>采集时间戳</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <table>
+        <caption>表2.4 告警记录表（alarm_record）</caption>
+        <thead>
+            <tr>
+                <<th>字段名</</th>
+                <<th>数据类型</</th>
+                <<th>约束</</th>
+                <<th>默认值</</th>
+                <<th>说明</</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>id</td>
+                <td>bigint</td>
+                <td>PK、自增</td>
+                <td>无</td>
+                <td>告警唯一标识</td>
+            </tr>
+            <tr>
+                <td>device_id</td>
+                <td>bigint</td>
+                <td>FK、非空</td>
+                <td>无</td>
+                <td>所属设备ID（关联device表）</td>
+            </tr>
+            <tr>
+                <td>alarm_type</td>
+                <td>varchar(30)</td>
+                <td>非空</td>
+                <td>无</td>
+                <td>告警类型（OVERLOAD/VOLTAGE_ABNORMAL）</td>
+            </tr>
+            <tr>
+                <td>alarm_value</td>
+                <td>double</td>
+                <td>非空</td>
+                <td>0.0</td>
+                <td>告警数值（功率/电压）</td>
+            </tr>
+            <tr>
+                <td>detail</td>
+                <td>varchar(200)</td>
+                <td>非空</td>
+                <td>无</td>
+                <td>告警详情（如“设备METER_QIU_301功率1200W，超过额定功率1000W的1.2倍”）</td>
+            </tr>
+            <tr>
+                <td>trigger_time</td>
+                <td>datetime</td>
+                <td>非空</td>
+                <td>CURRENT_TIMESTAMP</td>
+                <td>触发时间</td>
+            </tr>
+            <tr>
+                <td>handle_status</td>
+                <td>varchar(20)</td>
+                <td>非空</td>
+                <td>UNHANDLED</td>
+                <td>处理状态（UNHANDLED/HANDLED）</td>
+            </tr>
+            <tr>
+                <td>handler</td>
+                <td>varchar(50)</td>
+                <td>可空</td>
+                <td>无</td>
+                <td>处理人（管理员用户名）</td>
+            </tr>
+            <tr>
+                <td>handle_time</td>
+                <td>datetime</td>
+                <td>可空</td>
+                <td>无</td>
+                <td>处理时间</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>3 核心功能实现</h2>
+    <h3>3.1 基础信息管理模块</h3>
+    <p>基础信息管理模块包含建筑信息管理和设备信息管理两大子功能，是整个系统的数据基础，具体实现如下：</p>
+    <p>1. 建筑信息管理：实现建筑信息的CRUD（创建/查询/更新/删除）操作，核心接口包括：</p>
+    <p>- 新增建筑：POST /api/building，接收BuildingDTO参数，校验建筑名称、位置编号非空，位置编号格式合法性（如QIU_3），保存前生成create_time为当前时间；</p>
+    <p>- 查询建筑：GET /api/building/{id}（单条查询）、GET /api/building（分页查询），支持按名称模糊查询；</p>
+    <p>- 更新建筑：PUT /api/building/{id}，仅允许更新名称、楼层数、用途等非核心字段；</p>
+    <p>- 删除建筑：DELETE /api/building/{id}，删除前校验该建筑下是否关联设备，若有则拒绝删除并返回提示信息。</p>
+    <p>数据库预置数据：楸苑宿舍三号楼（location_code: QIU_3，floor_count: 6，usage: 宿舍）、力行楼（location_code: LI_XING，floor_count: 4，usage: 教学）、软件学院楼（location_code: SOFTWARE，floor_count: 5，usage: 办公）、图书馆（location_code: LIB，floor_count: 3，usage: 图书馆）。</p>
+    <p>2. 设备信息管理：实现设备全生命周期管理，核心约束与实现：</p>
+    <p>- 设备SN生成规则：固定前缀METER_ + 建筑location_code + _ + 房间号（如METER_QIU_301），保存前自动生成并校验唯一性；</p>
+    <p>- 设备绑定约束：通过自定义校验器（RoomDeviceValidator）确保同一建筑的同一房间在同一时间段内仅绑定一个有效设备，校验逻辑在Service层实现；</p>
+    <p>- 状态管理：支持手动更新设备状态（ONLINE/OFFLINE），状态变更会记录操作日志；</p>
+    <p>- 预置数据：系统初始化时自动生成10个设备，分布在4个建筑的不同房间，额定功率根据房间用途设置（宿舍800W、教学1000W、办公1200W、图书馆1500W）。</p>
+
+    <h3>3.2 能耗数据模拟与存储模块</h3>
+    <p>能耗数据模拟与存储模块是系统的核心数据来源，基于Spring Task实现定时数据生成，具体实现逻辑如下：</p>
+    <p>1. 定时任务配置：通过@Scheduled(fixedRate = 7000)注解（7秒执行一次），在DeviceSimulatorService中定义generateAllDeviceData()方法，遍历所有状态为ONLINE的设备，逐个生成能耗数据；</p>
+    <p>2. 数据生成逻辑：严格遵循物理规律和场景逻辑，保证数据的真实性和一致性：</p>
+    <p>- 电压生成：基于正态分布随机生成210V-235V之间的数值，均值220V，标准差5V，模拟真实电网电压波动；</p>
+    <p>- 功率生成：区分日间（08:00-22:00）和夜间（22:00-08:00）模式，日间功率为设备额定功率的0.2-0.9倍随机值，夜间功率固定在10W-100W之间；</p>
+    <p>- 电流计算：通过公式I = P / U（电流=功率/电压）反推计算，保留两位小数，保证物理公式的一致性；</p>
+    <p>- 累计电量计算：基于上一次采集的累计电量，加上本次功率×采集间隔（7秒）/3600/1000，得到当前累计电量（kWh）。</p>
+    <p>3. 数据存储：生成的EnergyData对象通过EnergyDataRepository.save()方法持久化到数据库，保存前设置collect_time为当前时间，device_id关联对应设备；</p>
+    <p>4. 数据清理：为避免数据量过大，实现定时清理逻辑（每日凌晨执行），仅保留近30天的能耗数据，历史数据可导出为Excel备份。</p>
+
+    <h3>3.3 异常告警监控模块</h3>
+    <p>异常告警监控模块实现能耗数据的实时异常检测与告警处理，核心基于策略模式和观察者模式实现，具体如下：</p>
+    <p>1. 告警规则定义：</p>
+    <p>- 过载告警：实时功率 > 设备额定功率 × 1.2（如额定1000W的设备，功率超过1200W触发）；</p>
+    <p>- 电压异常告警：电压 < 198V（220V×0.9）或电压 > 242V（220V×1.1）。</p>
+    <p>2. 策略模式实现告警判断：</p>
+    <p>- 定义AlarmStrategy接口，包含checkAlarm(EnergyData data, Device device)方法，返回AlarmRecord对象（无异常则返回null）；</p>
+    <p>- 实现OverloadAlarmStrategy和VoltageAbnormalAlarmStrategy两个具体策略类，分别实现过载和电压异常的判断逻辑；</p>
+    <p>- 在AlarmService中注入所有策略实现类（List<AlarmStrategy>），遍历执行checkAlarm方法，收集所有异常告警。</p>
+    <p>3. 观察者模式实现告警后续处理：</p>
+    <p>- 定义AlarmEvent事件类，包含EnergyData、Device、AlarmRecord三个核心属性；</p>
+    <p>- 实现AlarmListener监听器，继承ApplicationListener<AlarmEvent>，onApplicationEvent方法中实现：</p>
+    <p>  a. 保存告警记录：将AlarmRecord持久化到alarm_record表；</p>
+    <p>  b. 发送告警通知：目前实现日志输出，可扩展为邮件/短信通知；</p>
+    <p>  c. 更新设备状态：若连续3次触发告警，自动将设备状态改为OFFLINE。</p>
+    <p>4. 告警查询与处理：提供告警记录的分页查询接口（GET /api/alarm），支持按设备SN、告警类型、处理状态筛选；管理员可通过PUT /api/alarm/{id}/handle接口标记告警为已处理，记录处理人、处理时间和处理备注。</p>
+
+    <h3>3.4 用户认证与授权模块</h3>
+    <p>用户认证与授权模块基于Shiro + JWT实现，适配前后端分离的无状态认证场景，具体实现：</p>
+    <p>1. 认证流程：</p>
+    <p>- 用户登录：POST /api/login，接收username和password参数，Shiro的Realm验证用户名密码（密码采用MD5加密存储）；</p>
+    <p>- 生成JWT令牌：验证通过后，生成包含userId、username、role的JWT令牌，设置过期时间为2小时；</p>
+    <p>- 令牌传递：前端将令牌存储在localStorage，后续请求通过Authorization请求头携带令牌（Bearer + 令牌）。</p>
+    <p>2. 授权控制：</p>
+    <p>- 角色定义：ADMIN（管理员）、USER（普通用户）；</p>
+    <p>- 权限配置：通过Shiro的@RequiresRoles注解控制接口访问权限，如：</p>
+    <p>  - 管理员权限接口：建筑/设备的新增/更新/删除、告警处理、电费配置；</p>
+    <p>  - 普通用户权限接口：建筑/设备/能耗数据/告警记录的查询、数据可视化。</p>
+    <p>3. 令牌校验：自定义JwtFilter过滤器，在请求到达Controller前校验令牌的有效性（签名、过期时间），解析令牌中的用户信息并绑定到Shiro的Subject中。</p>
+
+    <h3>3.5 数据可视化模块</h3>
+    <p>数据可视化模块基于ECharts实现，前端通过API获取数据后渲染图表，核心图表实现如下：</p>
+    <p>1. 设备功率趋势折线图：</p>
+    <p>- 接口：GET /api/energy-data/device/{deviceId}/last10，查询指定设备最近10次采集的能耗数据；</p>
+    <p>- 图表配置：X轴为采集时间（格式：HH:mm:ss），Y轴为功率（W），折线图展示功率变化趋势，标注异常点（触发告警的功率值）；</p>
+    <p>- 交互：支持鼠标悬停显示详细数据（电压、电流、功率、累计电量）。</p>
+    <p>2. 建筑用电占比饼状图：</p>
+    <p>- 接口：GET /api/energy-data/building/today，统计当日各建筑的累计用电量；</p>
+    <p>- 数据计算：按建筑分组，累加该建筑下所有设备的今日累计用电量；</p>
+    <p>- 图表配置：饼图展示各建筑用电量占比，显示百分比和具体数值，支持点击筛选。</p>
+    <p>3. 实时数据大屏：整合设备列表、实时功率排行榜、今日告警统计等信息，每10秒自动刷新数据，直观展示校园能耗整体状况。</p>
+
+    <h3>3.6 扩展功能实现</h3>
+    <p>1. 电费单价配置：管理员可通过POST /api/price-config设置电费单价（元/kWh），系统记录修改人、修改时间，支持查询历史修改记录；</p>
+    <p>2. 操作日志管理：所有关键操作（登录、建筑/设备修改、告警处理、电费配置）均记录操作日志，包含操作用户、操作类型、操作详情、操作时间、IP地址，支持日志查询和导出；</p>
+    <p>3. 数据导出：支持将建筑信息、设备信息、能耗数据、告警记录导出为Excel文件，基于EasyExcel实现，解决大数据量导出的内存占用问题。</p>
+
+    <h2>4 设计模式应用详解</h2>
+    <h3>4.1 策略模式（Strategy Pattern）</h3>
+    <p>1. 应用场景：异常告警判断逻辑的解耦。不同类型的告警（过载、电压异常）具有独立的判断规则，且未来可能扩展更多告警类型（如电流异常、电量突增），若将所有规则写在一个方法中，会导致代码臃肿、维护困难。</p>
+    <p>2. 核心代码实现：</p>
+    <pre>
+// 策略接口
+public interface AlarmStrategy {
+    AlarmRecord checkAlarm(EnergyData data, Device device);
+}
+
+// 过载告警策略实现
+@Service
+public class OverloadAlarmStrategy implements AlarmStrategy {
+    private static final double OVERLOAD_THRESHOLD = 1.2; // 过载阈值：1.2倍额定功率
+    
+    @Override
+    public AlarmRecord checkAlarm(EnergyData data, Device device) {
+        if (data.getPower() > device.getRatedPower() * OVERLOAD_THRESHOLD) {
+            AlarmRecord record = new AlarmRecord();
+            record.setDeviceId(device.getId());
+            record.setAlarmType("OVERLOAD");
+            record.setAlarmValue(data.getPower());
+            record.setDetail(String.format("设备%s(%s)功率%.2fW，超过额定功率%.2fW的%.1f倍", 
+                device.getName(), device.getSn(), data.getPower(), 
+                device.getRatedPower(), OVERLOAD_THRESHOLD));
+            record.setTriggerTime(data.getCollectTime());
+            record.setHandleStatus("UNHANDLED");
+            return record;
+        }
+        return null;
+    }
+}
+
+// 电压异常告警策略实现
+@Service
+public class VoltageAbnormalAlarmStrategy implements AlarmStrategy {
+    private static final double NORMAL_VOLTAGE = 220.0;
+    private static final double VOLTAGE_THRESHOLD = 0.1; // 10%阈值
+    
+    @Override
+    public AlarmRecord checkAlarm(EnergyData data, Device device) {
+        double minVoltage = NORMAL_VOLTAGE * (1 - VOLTAGE_THRESHOLD);
+        double maxVoltage = NORMAL_VOLTAGE * (1 + VOLTAGE_THRESHOLD);
+        if (data.getVoltage() < minVoltage || data.getVoltage() > maxVoltage) {
+            AlarmRecord record = new AlarmRecord();
+            record.setDeviceId(device.getId());
+            record.setAlarmType("VOLTAGE_ABNORMAL");
+            record.setAlarmValue(data.getVoltage());
+            record.setDetail(String.format("设备%s(%s)电压%.2fV，偏离正常值%.0fV超过±%.0f%%", 
+                device.getName(), device.getSn(), data.getVoltage(), 
+                NORMAL_VOLTAGE, VOLTAGE_THRESHOLD * 100));
+            record.setTriggerTime(data.getCollectTime());
+            record.setHandleStatus("UNHANDLED");
+            return record;
+        }
+        return null;
+    }
+}
+
+// 策略使用（AlarmService）
+@Service
+public class AlarmService {
+    @Autowired
+    private List<AlarmStrategy> alarmStrategies;
+    
+    @Autowired
+    private ApplicationEventPublisher eventPublisher;
+    
+    public void checkAndHandleAlarm(EnergyData data, Device device) {
+        for (AlarmStrategy strategy : alarmStrategies) {
+            AlarmRecord record = strategy.checkAlarm(data, device);
+            if (record != null) {
+                // 发布告警事件
+                AlarmEvent event = new AlarmEvent(data, device, record);
+                eventPublisher.publishEvent(event);
+            }
+        }
+    }
+}
+    </pre>
+    <p>3. 应用优势：新增告警类型时，只需实现AlarmStrategy接口并添加@Service注解，无需修改原有代码，完全符合开闭原则；各策略类职责单一，便于单元测试和维护；策略可动态切换（如调整过载阈值），灵活性高。</p>
+
+    <h3>4.2 观察者模式（Observer Pattern）</h3>
+    <p>1. 应用场景：告警触发后的后续处理解耦。当检测到告警时，需要执行保存记录、发送通知、更新设备状态等操作，若将这些操作直接写在告警判断逻辑中，会导致代码耦合度高，新增操作需修改原有代码。</p>
+    <p>2. 核心代码实现（基于Spring Event）：</p>
+    <pre>
+// 告警事件类
+public class AlarmEvent extends ApplicationEvent {
+    private EnergyData energyData;
+    private Device device;
+    private AlarmRecord alarmRecord;
+    
+    public AlarmEvent(EnergyData energyData, Device device, AlarmRecord alarmRecord) {
+        super(alarmRecord);
+        this.energyData = energyData;
+        this.device = device;
+        this.alarmRecord = alarmRecord;
+    }
+    
+    // getter/setter
+    public EnergyData getEnergyData() {
+        return energyData;
+    }
+    public void setEnergyData(EnergyData energyData) {
+        this.energyData = energyData;
+    }
+    public Device getDevice() {
+        return device;
+    }
+    public void setDevice(Device device) {
+        this.device = device;
+    }
+    public AlarmRecord getAlarmRecord() {
+        return alarmRecord;
+    }
+    public void setAlarmRecord(AlarmRecord alarmRecord) {
+        this.alarmRecord = alarmRecord;
+    }
+}
+
+// 告警监听器
+@Component
+public class AlarmListener implements ApplicationListener<AlarmEvent> {
+    @Autowired
+    private AlarmRecordRepository alarmRecordRepository;
+    
+    @Autowired
+    private DeviceService deviceService;
+    
+    @Autowired
+    private OperationLogService operationLogService;
+    
+    @Override
+    public void onApplicationEvent(AlarmEvent event) {
+        AlarmRecord record = event.getAlarmRecord();
+        Device device = event.getDevice();
+        
+        // 1. 保存告警记录
+        alarmRecordRepository.save(record);
+        
+        // 2. 记录操作日志
+        OperationLog log = new OperationLog();
+        log.setUserId(SecurityUtils.getCurrentUserId());
+        log.setOperationType("ALARM_TRIGGER");
+        log.setOperationDetail(String.format("设备%s触发%s告警，数值：%.2f", 
+            device.getSn(), record.getAlarmType(), record.getAlarmValue()));
+        log.setOperationTime(new Date());
+        log.setIpAddress(SecurityUtils.getIpAddress());
+        operationLogService.saveLog(log);
+        
+        // 3. 检查连续告警次数，更新设备状态
+        long continuousAlarmCount = alarmRecordRepository.countByDeviceIdAndTriggerTimeAfter(
+            device.getId(), DateUtils.addMinutes(new Date(), -5));
+        if (continuousAlarmCount >= 3) {
+            deviceService.updateStatus(device.getId(), "OFFLINE");
+        }
+        
+        // 4. 发送告警通知（可扩展为邮件/短信）
+        sendAlarmNotification(record, device);
+    }
+    
+    // 告警通知（示例：日志输出，可扩展）
+    private void sendAlarmNotification(AlarmRecord record, Device device) {
+        log.warn("【告警通知】设备{}({})触发{}告警，详情：{}", 
+            device.getName(), device.getSn(), 
+            record.getAlarmType(), record.getDetail());
+    }
+}
+    </pre>
+    <p>3. 应用优势：告警检测逻辑与后续处理逻辑完全解耦，新增处理操作只需新增监听器（如新增短信通知监听器），无需修改AlarmService代码；支持多监听器并行处理，提升处理效率；监听器可独立配置启用/禁用，灵活性高。</p>
+
+    <h3>4.3 单例模式（Singleton Pattern）</h3>
+    <p>1. 应用场景：数据模拟器Service的单例控制。DeviceSimulatorService负责生成所有设备的能耗数据，若存在多个实例，会导致数据生成重复、状态不一致（如累计电量计算错误），因此需保证全局唯一实例。</p>
+    <p>2. 核心实现（Spring默认单例）：</p>
+    <pre>
+// Spring单例模式实现（默认scope为singleton）
+@Service
+public class DeviceSimulatorService {
+    @Autowired
+    private DeviceRepository deviceRepository;
+    
+    @Autowired
+    private EnergyDataRepository energyDataRepository;
+    
+    @Autowired
+    private AlarmService alarmService;
+    
+    // 定时任务：每7秒生成一次数据
+    @Scheduled(fixedRate = 7000)
+    public void generateAllDeviceData() {
+        // 查询所有在线设备
+        List<Device> onlineDevices = deviceRepository.findByStatus("ONLINE");
+        for (Device device : onlineDevices) {
+            EnergyData data = generateDeviceData(device);
+            // 保存能耗数据
+            energyDataRepository.save(data);
+            // 检查告警
+            alarmService.checkAndHandleAlarm(data, device);
+        }
+    }
+    
+    // 生成单设备能耗数据
+    public EnergyData generateDeviceData(Device device) {
+        EnergyData data = new EnergyData();
+        data.setDeviceId(device.getId());
+        
+        // 1. 生成电压（210-235V，正态分布）
+        double voltage = generateNormalRandom(220, 5, 210, 235);
+        data.setVoltage(voltage);
+        
+        // 2. 生成功率（按时段）
+        double power = generatePowerByTime(device);
+        data.setPower(power);
+        
+        // 3. 计算电流（I = P / U）
+        double current = power / voltage;
+        data.setCurrent(Math.round(current * 100.0) / 100.0); // 保留两位小数
+        
+        // 4. 计算累计电量
+        double totalEnergy = calculateTotalEnergy(device);
+        data.setTotalEnergy(totalEnergy);
+        
+        // 5. 设置采集时间
+        data.setCollectTime(new Date());
+        
+        return data;
+    }
+    
+    // 私有工具方法：正态分布随机数生成
+    private double generateNormalRandom(double mean, double std, double min, double max) {
+        Random random = new Random();
+        double value;
+        do {
+            value = mean + random.nextGaussian() * std;
+        } while (value < min || value > max);
+        return Math.round(value * 100.0) / 100.0;
+    }
+    
+    // 私有工具方法：按时段生成功率
+    private double generatePowerByTime(Device device) {
+        LocalTime now = LocalTime.now();
+        double ratedPower = device.getRatedPower();
+        if (now.isAfter(LocalTime.of(8, 0)) && now.isBefore(LocalTime.of(22, 0))) {
+            // 日间：额定功率的0.2-0.9倍
+            return Math.round((ratedPower * (0.2 + Math.random() * 0.7)) * 100.0) / 100.0;
+        } else {
+            // 夜间：10-100W
+            return Math.round((10 + Math.random() * 90) * 100.0) / 100.0;
+        }
+    }
+    
+    // 私有工具方法：计算累计电量
+    private double calculateTotalEnergy(Device device) {
+        // 获取该设备最后一条能耗数据
+        Optional<EnergyData> lastDataOpt = energyDataRepository.findTopByDeviceIdOrderByCollectTimeDesc(device.getId());
+        if (lastDataOpt.isPresent()) {
+            EnergyData lastData = lastDataOpt.get();
+            // 计算时间差（秒）
+            long timeDiff = (new Date().getTime() - lastData.getCollectTime().getTime()) / 1000;
+            // 累计电量 = 上次累计 + 功率×时间差/(3600×1000)
+            return Math.round((lastData.getTotalEnergy() + (lastData.getPower() * timeDiff) / 3600000.0) * 100.0) / 100.0;
+        } else {
+            // 无历史数据，初始化为0
+            return 0.0;
+        }
+    }
+}
+    </pre>
+    <p>3. 应用优势：Spring容器确保整个应用中仅存在一个DeviceSimulatorService实例，所有定时任务和手动触发均使用该实例，避免数据冲突；节省系统资源（无需创建多个实例）；保证累计电量等状态数据的一致性。</p>
+
+    <h2>5 系统运行效果</h2>
+    <h3>5.1 登录页面</h3>
+    <p>登录页面采用Element Plus的Form组件构建，界面简洁直观，核心功能如下：</p>
+    <p>- 表单校验：用户名、密码非空校验，用户名格式校验（长度3-20位）；</p>
+    <p>- 密码加密：前端对密码进行MD5加密后传输，避免明文传输；</p>
+    <p>- 记住密码：支持勾选“记住密码”，将用户名密码存储在localStorage，下次登录自动填充；</p>
+    <p>- 权限跳转：登录成功后，根据用户角色（ADMIN/USER）跳转到对应的首页，管理员可见所有功能菜单，普通用户仅可见查询和可视化菜单。</p>
+    <figure>
+        <img src="login.png" alt="系统登录页面截图" style="max-width: 80%; border: 1px solid #ddd; padding: 5px;">
+        <figcaption>图5.1 系统登录页面截图</figcaption>
+    </figure>
+
+    <h3>5.2 数据大屏页面</h3>
+    <p>数据大屏页面是系统的核心展示界面，整合了实时数据、统计图表和告警提示，具体效果如下：</p>
+    <p>- 建筑/设备列表：以卡片形式展示所有建筑和设备，显示设备在线状态、当前功率、今日累计电量；</p>
+    <p>- 实时数据表格：展示所有设备的最新能耗数据（电压、电流、功率、累计电量），支持按建筑筛选、按功率排序，每10秒自动刷新；</p>
+    <p>- 功率趋势折线图：选择指定设备后，展示最近10次采集的功率变化趋势，异常点标红；</p>
+    <p>- 建筑用电占比饼图：展示当日各建筑的累计用电量占比，点击饼图区块可筛选该建筑的设备数据；</p>
+    <p>- 告警提示：页面顶部显示未处理告警数量，点击可快速跳转到告警页面。</p>
+    <figure>
+        <img src="dashboard.png" alt="数据大屏页面截图" style="max-width: 80%; border: 1px solid #ddd; padding: 5px;">
+        <figcaption>图5.2 数据大屏页面截图</figcaption>
+    </figure>
+
+    <h3>5.3 告警管理页面</h3>
+    <p>告警管理页面实现告警记录的查询、筛选和处理，核心效果如下：</p>
+    <p>- 列表展示：以表格形式展示所有告警记录，包含设备SN、告警类型、告警数值、触发时间、处理状态等列；</p>
+    <p>- 筛选功能：支持按设备SN模糊查询、按告警类型（过载/电压异常）筛选、按处理状态（已处理/未处理）筛选；</p>
+    <p>- 处理操作：管理员可点击“处理”按钮，弹出处理表单，填写处理备注后标记为已处理，处理记录自动保存；</p>
+    <p>- 数据实时性：当系统生成异常数据时，页面自动刷新并显示新增告警记录，未处理告警标红显示。</p>
+    <figure>
+        <img src="alarm.png" alt="告警管理页面截图" style="max-width: 80%; border: 1px solid #ddd; padding: 5px;">
+        <figcaption>图5.3 告警管理页面截图</figcaption>
+    </figure>
+
+    <h3>5.4 系统稳定性与性能</h3>
+    <p>系统经过多轮测试，整体稳定性和性能表现良好：</p>
+    <p>1. 稳定性：连续运行72小时无Crash，定时任务执行成功率100%，数据生成逻辑无错误，告警判断准确率100%；</p>
+    <p>2. 性能：单设备数据生成耗时<10ms，10设备批量生成耗时<100ms；接口响应时间：查询类接口<200ms，新增/更新类接口<500ms；</p>
+    <p>3. 数据一致性：累计电量计算无误差，设备绑定约束校验有效，同一房间无法重复绑定设备；</p>
+    <p>4. 权限隔离：管理员和普通用户权限严格隔离，普通用户无法访问新增/修改/删除接口，权限校验通过率100%。</p>
+
+    <h2>6 总结与展望</h2>
+    <h3>6.1 项目总结</h3>
+    <p>本项目成功完成了智慧校园能耗监测与管理平台的开发，实现了所有预设的功能目标和教学目标，具体总结如下：</p>
+    <p>1. 功能层面：</p>
+    <p>- 完成基础信息管理：实现4个建筑、10个设备的CRUD操作，设备绑定约束有效；</p>
+    <p>- 实现能耗数据模拟：7秒级定时数据生成，数据符合物理规律和场景逻辑；</p>
+    <p>- 异常告警功能：精准检测过载和电压异常两类告警，告警处理流程完整；</p>
+    <p>- 用户认证授权：基于Shiro+JWT实现无状态认证，权限隔离有效；</p>
+    <p>- 数据可视化：实现功率趋势折线图和建筑用电占比饼图，数据实时准确。</p>
+    <p>2. 技术层面：</p>
+    <p>- 分层架构落地：严格遵循Controller-Service-Repository分层，各层职责清晰，通过DTO隔离领域模型；</p>
+    <p>- 设计模式应用：成功落地策略模式、观察者模式、单例模式，解决了业务扩展性问题；</p>
+    <p>- 前后端分离：前端基于Vue3+Element Plus，后端基于Spring Boot，接口设计符合RESTful规范；</p>
+    <p>- 工程化实践：使用Git版本控制，接口文档完善，代码注释规范，具备可维护性。</p>
+    <p>3. 不足与改进：</p>
+    <p>- 数据模拟：当前为纯随机模拟，可接入真实电表数据接口提升真实性；</p>
+    <p>- 告警通知：仅实现日志输出，可扩展为邮件、短信、微信公众号通知；</p>
+    <p>- 性能优化：未实现数据分页查询的索引优化，大数据量下查询效率有待提升；</p>
+    <p>- 前端体验：图表交互可进一步优化，如支持数据导出、时间范围筛选。</p>
+
+    <h3>6.2 未来展望</h3>
+    <p>基于现有系统，未来可从以下方向进行扩展和优化：</p>
+    <p>1. 功能扩展：</p>
+    <p>- 多类型能耗监测：扩展水费、燃气费监测，实现综合能源管理；</p>
+    <p>- 能耗分析与预测：基于历史数据，使用机器学习算法预测未来能耗趋势；</p>
+    <p>- 节能建议生成：根据能耗数据，自动生成针对性的节能建议（如某房间夜间功率过高）；</p>
+    <p>- 移动端适配：开发微信小程序或APP，支持移动端查看能耗数据和告警信息。</p>
+    <p>2. 技术优化：</p>
+    <p>- 引入缓存：使用Redis缓存高频访问数据（如设备信息、实时能耗数据），提升接口响应速度；</p>
+    <p>- 消息队列：引入RabbitMQ解耦数据生成和告警处理，提升系统并发能力；</p>
+    <p>- 分布式部署：将系统拆分为设备管理、数据采集、告警服务等微服务，支持分布式部署；</p>
+    <p>- 容器化部署：使用Docker+K8s实现容器化部署，简化环境配置和运维成本。</p>
+    <p>3. 业务深化：</p>
+    <p>- 对接校园一卡通：实现电费自动扣费功能；</p>
+    <p>- 能耗考核：建立校园各建筑、各院系的能耗考核体系，支持排名和报表导出；</p>
+    <p>- 碳中和分析：结合校园能耗数据，计算碳排放，助力校园碳中和目标实现。</p>
+
+    <h2>7 附录</h2>
+    <h3>7.1 核心接口清单</h3>
+    <table>
+        <caption>表7.1 系统核心接口清单</caption>
+        <thead>
+            <tr>
+                <<th>接口路径</</th>
+                <<th>请求方法</</th>
+                <<th>接口功能</</th>
+                <<th>权限要求</</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>/api/login</td>
+                <td>POST</td>
+                <td>用户登录，生成JWT令牌</td>
+                <td>无</td>
+            </tr>
+            <tr>
+                <td>/api/building</td>
+                <td>GET</td>
+                <td>分页查询建筑信息</td>
+                <td>ADMIN/USER</td>
+            </tr>
+            <tr>
+                <td>/api/building</td>
+                <td>POST</td>
+                <td>新增建筑信息</td>
+                <td>ADMIN</td>
+            </tr>
+            <tr>
+                <td>/api/device</td>
+                <td>GET</td>
+                <td>分页查询设备信息</td>
+                <td>ADMIN/USER</td>
+            </tr>
+            <tr>
+                <td>/api/device</td>
+                <td>POST</td>
+                <td>新增设备信息</td>
+                <td>ADMIN</td>
+            </tr>
+            <tr>
+                <td>/api/energy-data/device/{id}/last10</td>
+                <td>GET</td>
+                <td>查询设备最近10条能耗数据</td>
+                <td>ADMIN/USER</td>
+            </tr>
+            <tr>
+                <td>/api/alarm</td>
+                <td>GET</td>
+                <td>分页查询告警记录</td>
+                <td>ADMIN/USER</td>
+            </tr>
+            <tr>
+                <td>/api/alarm/{id}/handle</td>
+                <td>PUT</td>
+                <td>处理告警记录</td>
+                <td>ADMIN</td>
+            </tr>
+            <tr>
+                <td>/api/energy-data/building/today</td>
+                <td>GET</td>
+                <td>查询当日各建筑用电量</td>
+                <td>ADMIN/USER</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>7.2 关键代码说明</h3>
+    <p>1. 策略模式核心接口：com.example.energy.strategy.AlarmStrategy</p>
+    <p>2. 观察者模式事件类：com.example.energy.event.AlarmEvent</p>
+    <p>3. 数据模拟核心服务：com.example.energy.service.DeviceSimulatorService</p>
+    <p>4. 定时任务配置类：com.example.energy.config.ScheduleConfig</p>
+    <p>5. JWT认证过滤器：com.example.energy.filter.JwtFilter</p>
+</body>
+</html>

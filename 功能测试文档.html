@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧校园能耗监测与管理平台 - 功能测试文档</title>
+    <style>
+        body {
+            font-family: "微软雅黑", "Microsoft YaHei", sans-serif;
+            font-size: 12pt;
+            line-height: 1.6;
+            margin: 20px;
+            color: #333;
+        }
+        h1 {
+            font-size: 18pt;
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        h2 {
+            font-size: 14pt;
+            color: #2980b9;
+            margin-top: 30px;
+            border-left: 4px solid #3498db;
+            padding-left: 10px;
+        }
+        h3 {
+            font-size: 12pt;
+            color: #34495e;
+            margin-top: 20px;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 15px 0;
+            font-size: 11pt;
+        }
+        th, td {
+            border: 1px solid #bdc3c7;
+            padding: 8px 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #3498db;
+            color: white;
+            font-weight: bold;
+        }
+        tr:nth-child(even) {
+            background-color: #ecf0f1;
+        }
+        tr:hover {
+            background-color: #d5dbdb;
+        }
+        code {
+            background-color: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: Consolas, monospace;
+            color: #c0392b;
+        }
+        .test-pass { color: #27ae60; font-weight: bold; }
+        .test-fail { color: #e74c3c; font-weight: bold; }
+        .section-title {
+            background-color: #2c3e50;
+            color: white;
+            padding: 10px 15px;
+            margin: 30px 0 15px 0;
+        }
+        .checkbox { width: 20px; text-align: center; }
+        .note {
+            background-color: #fef9e7;
+            border-left: 4px solid #f39c12;
+            padding: 10px 15px;
+            margin: 15px 0;
+        }
+        @media print {
+            body { margin: 10mm; }
+            h1 { page-break-before: auto; }
+            table { page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+
+<h1>智慧校园能耗监测与管理平台 - 功能测试文档</h1>
+
+<div class="section-title">测试账号</div>
+<table>
+    <thead>
+        <tr>
+            <th>角色</th>
+            <th>用户名</th>
+            <th>密码</th>
+            <th>说明</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>管理员</td>
+            <td><code>admin</code></td>
+            <td><code>admin123</code></td>
+            <td>拥有所有权限（增删改查）</td>
+        </tr>
+        <tr>
+            <td>普通用户</td>
+            <td><code>student</code></td>
+            <td><code>123456</code></td>
+            <td>仅能查看数据</td>
+        </tr>
+    </tbody>
+</table>
+
+<div class="section-title">详细测试用例表</div>
+
+<h3>1. 用户认证功能</h3>
+<table>
+    <thead>
+        <tr>
+            <th style="width:80px;">角色/模块</th>
+            <th style="width:100px;">功能</th>
+            <th>操作步骤</th>
+            <th>预期显示内容</th>
+            <th style="width:120px;">测试情况</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>用户认证</td>
+            <td>管理员登录</td>
+            <td>访问 <code>/login</code> → 输入 <code>admin/admin123</code> → 点击"登录"</td>
+            <td>跳转到仪表盘，顶部显示红色"管理员"标签和用户名"admin"</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>用户认证</td>
+            <td>普通用户登录</td>
+            <td>访问 <code>/login</code> → 输入 <code>student/123456</code> → 点击"登录"</td>
+            <td>跳转到仪表盘，顶部显示灰色"普通用户"标签</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>用户认证</td>
+            <td>登录失败</td>
+            <td>输入错误的用户名或密码 → 点击"登录"</td>
+            <td>显示红色错误提示"Incorrect username or password"</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>用户认证</td>
+            <td>注册新用户</td>
+            <td>登录页点击"立即注册" → 填写用户名、密码(≥6位)、确认密码 → 点击"注册"</td>
+            <td>提示"注册成功，请登录"，自动切换回登录表单</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>用户认证</td>
+            <td>注册重复用户名</td>
+            <td>尝试注册已存在的用户名（如<code>admin</code>）</td>
+            <td>显示错误提示"用户名已存在"</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>用户认证</td>
+            <td>密码确认校验</td>
+            <td>注册时两次输入的密码不一致</td>
+            <td>显示错误提示"两次输入的密码不一致"</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>用户认证</td>
+            <td>退出登录</td>
+            <td>点击右上角用户名下拉菜单 → 点击"退出登录"</td>
+            <td>跳转到登录页，Token被清除</td>
+            <td></td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>2. 仪表盘功能</h3>
+<table>
+    <thead>
+        <tr>
+            <th style="width:80px;">角色/模块</th>
+            <th style="width:100px;">功能</th>
+            <th>操作步骤</th>
+            <th>预期显示内容</th>
+            <th style="width:120px;">测试情况</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>仪表盘</td>
+            <td>统计卡片</td>
+            <td>登录后访问 <code>/dashboard</code></td>
+            <td>显示建筑总数、设备总数、今日告警数三个统计卡片</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>仪表盘</td>
+            <td>用电量饼图</td>
+            <td>查看仪表盘页面</td>
+            <td>显示ECharts饼图"今日各建筑用电量"，数据来自数据库</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>仪表盘</td>
+            <td>最新告警</td>
+            <td>查看仪表盘页面</td>
+            <td>显示最新告警记录列表</td>
+            <td></td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>3. 建筑管理功能</h3>
+<table>
+    <thead>
+        <tr>
+            <th style="width:80px;">角色/模块</th>
+            <th style="width:100px;">功能</th>
+            <th>操作步骤</th>
+            <th>预期显示内容</th>
+            <th style="width:120px;">测试情况</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>建筑管理</td>
+            <td>查看列表</td>
+            <td>点击侧边栏"建筑管理"</td>
+            <td>显示建筑列表表格：ID、名称、位置编号、楼层、类型、创建时间、关联设备数</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>建筑管理</td>
+            <td>统计信息</td>
+            <td>查看建筑列表页面底部</td>
+            <td>显示总建筑数、教学楼数、宿舍楼数三个统计卡片</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>管理员功能</td>
+            <td>新增建筑</td>
+            <td>管理员登录 → 点击"新增建筑" → 填写表单 → 确定</td>
+            <td>提示"添加成功"，列表刷新显示新建筑</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>权限控制</td>
+            <td>普通用户无新增按钮</td>
+            <td>普通用户登录 → 访问建筑管理页面</td>
+            <td>不显示"新增建筑"按钮，不显示操作列</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>管理员功能</td>
+            <td>编辑建筑</td>
+            <td>管理员 → 点击"编辑" → 修改信息 → 确定</td>
+            <td>提示"更新成功"，列表显示更新后的信息</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>管理员功能</td>
+            <td>删除建筑(无设备)</td>
+            <td>管理员 → 新增一个建筑 → 点击"删除" → 确认</td>
+            <td>提示"删除成功"，建筑从列表消失</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>约束校验</td>
+            <td>删除建筑(有设备)</td>
+            <td>管理员 → 尝试删除有关联设备的建筑</td>
+            <td>显示错误"该建筑下还有设备，无法删除"</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>建筑管理</td>
+            <td>刷新列表</td>
+            <td>点击"刷新列表"按钮</td>
+            <td>列表重新加载，显示最新数据</td>
+            <td></td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>4. 设备管理功能</h3>
+<table>
+    <thead>
+        <tr>
+            <th style="width:80px;">角色/模块</th>
+            <th style="width:100px;">功能</th>
+            <th>操作步骤</th>
+            <th>预期显示内容</th>
+            <th style="width:120px;">测试情况</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>设备管理</td>
+            <td>查看列表</td>
+            <td>点击侧边栏"设备管理"</td>
+            <td>显示设备列表：ID、名称、SN、状态、额定功率、所属建筑、房间号</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>设备管理</td>
+            <td>查看实时数据</td>
+            <td>点击某设备的"实时数据"按钮</td>
+            <td>弹窗显示当前电压(V)、电流(A)、功率(W)、更新时间</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>设备管理</td>
+            <td>功率趋势图</td>
+            <td>在实时数据弹窗中查看</td>
+            <td>显示ECharts折线图，展示最近10次采集功率趋势，红线标记额定功率</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>管理员功能</td>
+            <td>新增设备</td>
+            <td>管理员 → 点击"新增设备" → 填写表单 → 确定</td>
+            <td>提示"添加成功"，列表刷新显示新设备</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>权限控制</td>
+            <td>普通用户无增删改</td>
+            <td>普通用户登录 → 访问设备管理页面</td>
+            <td>不显示"新增设备"按钮，操作列只有"实时数据"按钮</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>管理员功能</td>
+            <td>编辑设备</td>
+            <td>管理员 → 点击"编辑" → 修改信息 → 确定</td>
+            <td>提示"更新成功"，列表显示更新后的信息</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>管理员功能</td>
+            <td>删除设备</td>
+            <td>管理员 → 点击"删除" → 确认删除</td>
+            <td>提示"删除成功"，设备从列表消失</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>约束校验</td>
+            <td>SN唯一性</td>
+            <td>尝试创建与已有设备相同SN的设备</td>
+            <td>显示错误"设备序列号已存在"</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>约束校验</td>
+            <td>同房间单设备</td>
+            <td>尝试在同一建筑同一房间添加第二个ONLINE设备</td>
+            <td>显示错误"Room xxx already has an active device"</td>
+            <td></td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>5. 告警记录功能</h3>
+<table>
+    <thead>
+        <tr>
+            <th style="width:80px;">角色/模块</th>
+            <th style="width:100px;">功能</th>
+            <th>操作步骤</th>
+            <th>预期显示内容</th>
+            <th style="width:120px;">测试情况</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>告警记录</td>
+            <td>查看列表</td>
+            <td>点击侧边栏"告警记录"</td>
+            <td>显示告警列表：设备信息、告警类型、告警数值、详情、触发时间</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>告警记录</td>
+            <td>告警类型标签</td>
+            <td>查看告警列表告警类型列</td>
+            <td>不同类型显示不同颜色标签（如POWER_OVERLOAD、VOLTAGE_UNSTABLE）</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>告警记录</td>
+            <td>刷新列表</td>
+            <td>点击"刷新列表"按钮</td>
+            <td>列表重新加载，可能显示新的自动生成的告警</td>
+            <td></td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>6. 后端数据模拟（自动运行）</h3>
+<table>
+    <thead>
+        <tr>
+            <th style="width:80px;">角色/模块</th>
+            <th style="width:100px;">功能</th>
+            <th>操作步骤</th>
+            <th>预期显示内容</th>
+            <th style="width:120px;">测试情况</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>数据模拟</td>
+            <td>定时生成</td>
+            <td>查看后端控制台日志</td>
+            <td>每5秒输出"Simulation cycle X completed for 10 devices"</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>数据模拟</td>
+            <td>电压波动</td>
+            <td>多次查看设备实时数据</td>
+            <td>电压在210V-235V之间随机波动</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>数据模拟</td>
+            <td>功率日夜模式</td>
+            <td>白天(8:00-22:00)和夜间分别查看功率数据</td>
+            <td>白天功率较高(额定20%-90%)，夜间功率较低(10W-100W)</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>数据模拟</td>
+            <td>异常数据注入</td>
+            <td>等待一段时间后查看告警记录</td>
+            <td>自动生成功率超限(>额定功率)或电压异常(<198V或>242V)的告警</td>
+            <td></td>
+        </tr>
+    </tbody>
+</table>
+
+<div class="section-title">设计模式检查清单</div>
+<table>
+    <thead>
+        <tr>
+            <th>设计模式</th>
+            <th>应用位置</th>
+            <th>说明</th>
+            <th style="width:80px;">状态</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>策略模式 (Strategy Pattern)</td>
+            <td><code>com.energy.pattern.strategy.*</code></td>
+            <td>功率模拟算法封装，DayTimeStrategy/NightTimeStrategy可切换</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>观察者模式 (Observer Pattern)</td>
+            <td><code>com.energy.pattern.observer.*</code></td>
+            <td>EnergyDataSimulator为Subject，AlarmMonitor为Observer</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>工厂模式 (Factory Pattern)</td>
+            <td><code>com.energy.pattern.factory.AlarmFactory</code></td>
+            <td>统一创建不同类型告警对象</td>
+            <td></td>
+        </tr>
+    </tbody>
+</table>
+
+<div class="section-title">签名区域</div>
+<table>
+    <tr>
+        <td style="width:150px;"><strong>测试人员</strong></td>
+        <td style="width:200px;"></td>
+        <td style="width:150px;"><strong>测试日期</strong></td>
+        <td></td>
+    </tr>
+    <tr>
+        <td><strong>测试结论</strong></td>
+        <td colspan="3">☐ 全部通过 &nbsp;&nbsp; ☐ 部分通过 &nbsp;&nbsp; ☐ 不通过</td>
+    </tr>
+    <tr>
+        <td><strong>备注</strong></td>
+        <td colspan="3" style="height:60px;"></td>
+    </tr>
+</table>
+
+</body>
+</html>

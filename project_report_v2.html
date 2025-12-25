@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧校园能耗监测与管理平台 - 项目报告</title>
+    <style>
+        /* 全局基础样式 */
+        body {
+            font-family: "宋体", SimSun, sans-serif;
+            font-size: 12pt;
+            line-height: 1.5;
+            text-indent: 2em;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+            max-width: 1000px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* 标题样式 */
+        h1 {
+            font-size: 16pt;
+            font-weight: bold;
+            text-align: center;
+            text-indent: 0;
+            margin: 30px 0 20px 0;
+        }
+
+        h2 {
+            font-size: 14pt;
+            font-weight: bold;
+            text-align: left;
+            text-indent: 0;
+            margin: 25px 0 15px 0;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            font-size: 13pt;
+            font-weight: bold;
+            text-align: left;
+            text-indent: 0;
+            margin: 20px 0 10px 0;
+        }
+
+        /* 正文样式 */
+        p {
+            margin: 0 0 1em 0;
+            text-align: justify;
+        }
+
+        /* 列表样式 */
+        ul {
+            text-indent: 0;
+            margin: 10px 0;
+            padding-left: 40px;
+        }
+
+        li {
+            margin-bottom: 5px;
+        }
+
+        /* 图表容器 */
+        .chart-container {
+            width: 100%;
+            overflow-x: auto;
+            margin: 20px 0;
+            text-align: center;
+            text-indent: 0;
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #eee;
+        }
+
+        /* 代码块 */
+        pre {
+            background-color: #f5f5f5;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: Consolas, Monaco, monospace;
+            font-size: 10.5pt;
+            text-indent: 0;
+            overflow-x: auto;
+            border: 1px solid #ddd;
+        }
+
+        /* 引用/提示 */
+        blockquote {
+            background-color: #e3f2fd;
+            border-left: 5px solid #2196f3;
+            margin: 15px 0;
+            padding: 10px 20px;
+            text-indent: 0;
+        }
+
+        /* 下载按钮 */
+        .download-btn {
+            display: block;
+            width: 200px;
+            margin: 20px auto;
+            padding: 12px 24px;
+            background-color: #2196f3;
+            color: white;
+            text-align: center;
+            text-indent: 0;
+            text-decoration: none;
+            border-radius: 6px;
+            cursor: pointer;
+            border: none;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+        .download-btn:hover {
+            background-color: #1976d2;
+        }
+
+        /* 截图占位符 */
+        .placeholder-img {
+            width: 80%;
+            height: 200px;
+            background-color: #eee;
+            border: 2px dashed #ccc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px auto;
+            color: #666;
+            text-indent: 0;
+        }
+    </style>
+    
+    <!-- Mermaid 支持 -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <!-- Word 导出支持 -->
+    <script src="https://cdn.jsdelivr.net/npm/html-docx-js@0.3.1/dist/html-docx.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+
+    <script>
+        mermaid.initialize({ startOnLoad: true, theme: 'default' });
+
+        function exportToWord() {
+            const content = document.documentElement.outerHTML;
+            // 简单的清理：移除脚本和按钮，保留样式
+            const cleanContent = content.replace(/<script[\s\S]*?<\/script>/g, "")
+                                      .replace(/<button[\s\S]*?<\/button>/g, "");
+            
+            const converted = htmlDocx.asBlob(cleanContent);
+            saveAs(converted, '智慧校园能耗监测平台_项目报告.docx');
+        }
+    </script>
+</head>
+<body>
+    <button class="download-btn" onclick="exportToWord()">⬇️ 导出为 Word 文档</button>
+
+    <h1>智慧校园能耗监测与管理平台 - 项目报告</h1>
+    
+    <p style="text-align: center; text-indent: 0;">
+        <strong>学号：</strong>20231120310 &nbsp;&nbsp;&nbsp;
+        <strong>姓名：</strong>杨雨昕 &nbsp;&nbsp;&nbsp;
+        <strong>日期：</strong>2025年12月23日
+    </p>
+
+    <h2>一、项目概述</h2>
+    <p>本项目是一个具有典型企业级特征的"智慧校园能耗监测与管理平台"。系统基于 Spring Boot 后端与 Vue 3 前端技术栈构建，实现了对校园内模拟智能电表设备的电压、电流、功率及能耗数据的实时采集、存储、异常告警及可视化展示。</p>
+    <p>项目严格遵循 Controller-Service-Repository 分层架构，并在此基础上引入了<strong>策略模式</strong>、<strong>观察者模式</strong>和<strong>工厂模式</strong>，解决了数据模拟的多样性、业务逻辑的解耦以及对象创建的规范化问题。</p>
+    
+    <h3>技术栈选型</h3>
+    <p>本项目技术栈选型充分考虑技术成熟度、开发效率与教学适配性，具体如下：</p>
+    <ul>
+        <li><strong>后端核心</strong>：Spring Boot 2.7.x（轻量级、快速开发），Spring Data JPA（简化数据访问），Spring Security + JWT（无状态认证与授权），Spring Task（定时任务）。</li>
+        <li><strong>数据库</strong>：MySQL 8.0（开源稳定，适配结构化存储需求）。</li>
+        <li><strong>前端核心</strong>：Vue 3 + Vite（高性能构建），Element Plus（UI组件库），ECharts 5.x（数据可视化）。</li>
+    </ul>
+
+    <h2>二、系统设计</h2>
+
+    <h3>2.1 核心业务类 UML 类图</h3>
+    <p>下图展示了系统核心业务逻辑的类结构，重点体现了模拟器（Simulator）、设计模式（Pattern）与服务层（Service）之间的关系。</p>
+    
+    <div class="chart-container">
+        <div class="mermaid">
+classDiagram
+    %% 核心模拟器与观察者模式
+    class EnergyDataSubject {
+        -observers: List~EnergyDataObserver~
+        +attach(observer: EnergyDataObserver)
+        +detach(observer: EnergyDataObserver)
+        +notifyObservers(data: EnergyData)
+    }
+
+    class EnergyDataSimulator {
+        -deviceService: DeviceService
+        -energyDataService: EnergyDataService
+        -strategy: PowerSimulationStrategy
+        +init()
+        +simulateData()
+        -generateData(device, strategy)
+    }
+
+    class EnergyDataObserver {
+        <<interface>>
+        +update(data: EnergyData)
+    }
+
+    class AlarmMonitor {
+        -alarmService: AlarmService
+        +update(data: EnergyData)
+        -checkAndCreateAlarm(data)
+    }
+
+    %% 策略模式
+    class PowerSimulationStrategy {
+        <<interface>>
+        +calculatePower(ratedPower: double) double
+    }
+
+    class DayTimeStrategy {
+        +calculatePower(ratedPower)
+    }
+
+    class NightTimeStrategy {
+        +calculatePower(ratedPower)
+    }
+
+    %% 工厂模式
+    class AlarmFactory {
+        +createAlarm(type, device, value, detail)
+        +createPowerOverloadAlarm(device, power, ratedPower)
+        +createVoltageUnstableAlarm(device, voltage)
+    }
+
+    %% 关系连接
+    EnergyDataSimulator --|> EnergyDataSubject : Inheritance
+    EnergyDataSimulator ..> PowerSimulationStrategy : Uses
+    DayTimeStrategy ..|> PowerSimulationStrategy : Implements
+    NightTimeStrategy ..|> PowerSimulationStrategy : Implements
+    
+    EnergyDataSubject o-- EnergyDataObserver : Aggregation
+    AlarmMonitor ..|> EnergyDataObserver : Implements
+    
+    AlarmMonitor ..> AlarmFactory : Uses
+    AlarmMonitor --> AlarmService : Uses
+        </div>
+        <p style="text-align: center; text-indent: 0; font-size: 10pt; color: #666;">图 2.1 核心业务类图</p>
+    </div>
+
+    <h3>2.2 数据库设计 (ER 图)</h3>
+    <p>数据库 <code>energy_2021001</code> 包含以下核心实体表及其关系：</p>
+
+    <div class="chart-container">
+        <div class="mermaid">
+erDiagram
+    BUILDING ||--|{ DEVICE : "contains"
+    DEVICE ||--|{ ENERGY_DATA : "generates"
+    DEVICE ||--|{ ALARM : "triggers"
+    
+    BUILDING {
+        bigint id PK
+        varchar name "建筑名称"
+        varchar location_code "位置编号"
+        int floors "楼层数"
+        varchar building_type "用途分类"
+        datetime create_time
+    }
+
+    DEVICE {
+        bigint id PK
+        varchar name "设备名称"
+        varchar sn "唯一序列号"
+        varchar status "状态"
+        double rated_power "额定功率"
+        bigint building_id FK
+        varchar room_number "房间号"
+        datetime create_time
+    }
+
+    ENERGY_DATA {
+        bigint id PK
+        bigint device_id FK
+        double voltage "电压"
+        double current "电流"
+        double power "功率"
+        double energy_kwh "累计用电量"
+        datetime timestamp "采集时间"
+    }
+
+    ALARM {
+        bigint id PK
+        bigint device_id FK
+        varchar alarm_type "告警类型"
+        double alarm_value "告警数值"
+        varchar detail "告警详情"
+        datetime trigger_time
+    }
+
+    SYS_USER {
+        bigint id PK
+        varchar username
+        varchar password
+        varchar role "角色"
+    }
+        </div>
+        <p style="text-align: center; text-indent: 0; font-size: 10pt; color: #666;">图 2.2 数据库 ER 图</p>
+    </div>
+
+    <h2>三、系统运行截图</h2>
+    
+    <h3>3.1 用户登录页</h3>
+    <div class="placeholder-img">
+        [请在此处插入截图：login_page.png]
+    </div>
+
+    <h3>3.2 大屏仪表盘 (Dashboard)</h3>
+    <div class="placeholder-img">
+        [请在此处插入截图：dashboard_page.png]
+    </div>
+
+    <h3>3.3 告警记录页</h3>
+    <div class="placeholder-img">
+        [请在此处插入截图：alarm_page.png]
+    </div>
+
+    <h2>四、设计模式应用详解</h2>
+    
+    <h3>4.1 策略模式 (Strategy Pattern)</h3>
+    <ul>
+        <li><strong>应用位置：</strong><code>com.energy.pattern.strategy.PowerSimulationStrategy</code></li>
+        <li><strong>实现类：</strong><code>DayTimeStrategy</code> (日间模式), <code>NightTimeStrategy</code> (夜间模式)</li>
+        <li><strong>设计意图：</strong>在数据模拟环节，不同时间段（白天 vs 深夜）智能设备的功率波动逻辑截然不同。使用策略模式将算法封装，使得模拟器只需根据当前时间选择具体的策略实现类，无需编写复杂的 if-else 逻辑，符合开闭原则。</li>
+    </ul>
+
+    <h3>4.2 观察者模式 (Observer Pattern)</h3>
+    <ul>
+        <li><strong>主题 (Subject)：</strong><code>com.energy.pattern.observer.EnergyDataSubject</code></li>
+        <li><strong>观察者 (Observer)：</strong><code>AlarmMonitor</code></li>
+        <li><strong>设计意图：</strong>解耦数据采集（模拟器）与告警检测。模拟器只负责生成数据并通知观察者，而 AlarmMonitor 作为观察者订阅数据并执行告警检查。未来如需增加 WebSocket 推送功能，只需新增一个观察者即可，无需修改模拟器代码。</li>
+    </ul>
+
+    <h3>4.3 工厂模式 (Factory Pattern)</h3>
+    <ul>
+        <li><strong>工厂类：</strong><code>com.energy.pattern.factory.AlarmFactory</code></li>
+        <li><strong>设计意图：</strong>标准化告警对象的创建。告警对象包含复杂的描述信息和类型编码。通过工厂方法 <code>createPowerOverloadAlarm</code> 等，封装了对象创建细节，避免了客户端代码中出现重复的 setter 调用，降低了出错概率。</li>
+    </ul>
+
+    <h2>五、总结</h2>
+    <p>本项目通过构建一个完整的智慧校园能耗监测平台，不仅实现了从数据采集到可视化的全流程业务，更重要的是在实践中深入理解了软件架构设计的精髓。通过严格的分层架构保证了系统的条理性，通过灵活运用策略、观察者和工厂模式，解决了业务逻辑的复杂性与耦合性问题。这一过程极大地提升了解决复杂工程问题的综合能力。</p>
+
+</body>
+</html>
